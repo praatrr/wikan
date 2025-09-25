@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wikan - Ruang Belajar Kolaboratif</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        /* ======================
+           Gaya Dasar & Tema Warna
+           ====================== */
+        :root {
+            --primary-color: #4682b4;
+            --accent-color: #87ceeb;
+            --bg-light: #f8faff;
+            --bg-blue-soft: #e6f7ff;
+            --text-dark: #333;
+            --white: #fff;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+            margin: 0;
+            scroll-behavior: smooth;
+        }
+
+        h1, h2, h3, h4 {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        /* ======================
+           Komponen Umum
+           ====================== */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 2em;
+        }
+
+        .section {
+            padding: 5em 0;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease-out, transform 1s ease-out;
+        }
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .card {
+            background-color: var(--white);
+            padding: 2em;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .button {
+            display: inline-block;
+            padding: 0.8em 2em;
+            background-color: var(--primary-color);
+            color: var(--white);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background-color 0.3s ease;
+        }
+        .button:hover {
+            background-color: #3a689b;
+        }
+
+        /* ======================
+           Navbar
+           ====================== */
+        .navbar {
+            position: fixed;
+            width: 100%;
+            top: 0;
+            left: 0;
+            z-index: 100;
+            background-color: var(--bg-blue-soft);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            padding: 1em 2em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar-logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.5em;
+            font-weight: 700;
+            color: var(--primary-color);
+            font-family: 'Playfair Display', serif;
+        }
+        .navbar-logo img {
+            height: 60px;
+            width: auto;
+            margin-right: 10px;
+        }
+        .navbar-links {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        .navbar-links a {
+             padding: 0 3em 0 0em;
+            color: var(--primary-color);
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+        .navbar-links a:hover {
+            color: var(--accent-color);
+        }
+        .navbar-toggle {
+            display: none;
+            font-size: 2em;
+            cursor: pointer;
+            color: var(--primary-color);
+        }
+
+        /* ======================
+           Header & Hero Section
+           ====================== */
+        .hero {
+            background: linear-gradient(135deg, #b0e0e6, #add8e6);
+            color: var(--white);
+            text-align: center;
+            padding: 10em 2em 8em;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero h1 {
+            font-size: 4.5em;
+            margin: 0;
+            color: var(--white);
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        .hero p {
+            font-size: 1.5em;
+            font-weight: 300;
+            margin-top: 0.5em;
+        }
+        .hero-button {
+            margin-top: 2em;
+        }
+        .floating-element {
+            position: absolute;
+            font-size: 3em;
+            opacity: 0.2;
+            animation: float 8s ease-in-out infinite;
+        }
+        .el-1 { top: 10%; left: 5%; font-size: 4em; }
+        .el-2 { top: 60%; left: 20%; font-size: 2em; animation-delay: 2s; }
+        .el-3 { top: 25%; right: 15%; font-size: 3.5em; animation-delay: 4s; }
+        .el-4 { bottom: 10%; right: 5%; font-size: 2.5em; animation-delay: 6s; }
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+
+        /* ======================
+           Konten & Tata Letak
+           ====================== */
+        .section-title {
+            text-align: center;
+            font-size: 2.5em;
+            font-weight: 600;
+            margin-bottom: 1.5em;
+        }
+        .materi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2em;
+            text-align: center;
+        }
+        .materi-grid .card {
+            background-color: var(--bg-blue-soft);
+        }
+        .topic-list-container {
+            display: none;
+            text-align: left;
+            padding: 2em;
+        }
+        .topic-list {
+            list-style: none;
+            padding: 0;
+        }
+        .topic-list li {
+            margin-bottom: 1em;
+        }
+        .topic-list h3 {
+            margin-bottom: 0.2em;
+        }
+        .back-button {
+            margin-top: 2em;
+            text-align: center;
+        }
+
+        /* Karya Ilmiah & Accordion */
+        .research-card {
+            background-color: var(--white);
+            padding: 2.5em;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+        .research-card details {
+            margin-bottom: 1em;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+        }
+        .research-card summary {
+            font-size: 1.2em;
+            font-weight: 600;
+            padding: 1em 0;
+            color: var(--primary-color);
+            list-style: none;
+        }
+        .research-card summary::before {
+            content: '+';
+            font-size: 1.5em;
+            margin-right: 0.5em;
+            color: var(--primary-color);
+            transition: transform 0.3s ease;
+        }
+        .research-card details[open] summary::before {
+            content: '−';
+            transform: rotate(180deg);
+        }
+        .research-card details[open] summary {
+            color: #333;
+        }
+        .research-card details p {
+            padding: 1em;
+            margin: 0;
+            background-color: var(--bg-blue-soft);
+            border-radius: 0 0 8px 8px;
+            text-align: justify;
+        }
+        .research-card h4, .research-card p {
+            color: var(--text-dark);
+        }
+
+        /* Formulir Unggah Tugas */
+        .form-section {
+            background-color: var(--bg-blue-soft);
+            padding: 3em;
+            border-radius: 20px;
+        }
+        .form-group {
+            margin-bottom: 1.5em;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5em;
+            color: var(--primary-color);
+        }
+        .form-group input {
+            width: 100%;
+            padding: 0.8em;
+            border: 2px solid #b0e0e6;
+            border-radius: 8px;
+            font-family: inherit;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        .success-message {
+            display: none;
+            text-align: center;
+            color: var(--primary-color);
+            font-weight: 600;
+            font-size: 1.2em;
+            margin-top: 1.5em;
+        }
+        .success-message.show {
+            display: block;
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 2em;
+            background-color: #b0e0e6;
+            color: var(--white);
+        }
+
+        /* ======================
+           MEDIA QUERIES (Responsif)
+           ====================== */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 1em;
+            }
+            .navbar-links {
+                display: none;
+                flex-direction: column;
+                width: 100%;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                background-color: var(--bg-blue-soft);
+                box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+            }
+            .navbar-links.active {
+                display: flex;
+            }
+            .navbar-links a {
+                padding: 1em;
+                text-align: center;
+                border-bottom: 1px solid #cceeff;
+                font-size: 1.1em;
+            }
+            .navbar-links a:last-child {
+                border-bottom: none;
+            }
+            .navbar-toggle {
+                display: block;
+            }
+            .hero h1 {
+                font-size: 3em;
+            }
+            .hero p {
+                font-size: 1.2em;
+            }
+            .floating-element {
+                font-size: 2em;
+            }
+            .section {
+                padding: 3em 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="navbar-logo">
+            <img src="logo.png" alt="Wikan">
+            Wikan
+        </div>
+        <ul class="navbar-links" id="nav-links">
+            <li><a href="#beranda">Beranda</a></li>
+            <li><a href="#tentang-kami">Tentang Kami</a></li>
+            <li><a href="#materi">Materi</a></li>
+            <li><a href="#unggah-tugas">Unggah Tugas</a></li>
+        </ul>
+        <div class="navbar-toggle" id="navbar-toggle">☰</div>
+    </nav>
+
+    <header class="hero" id="beranda">
+        <h1>Wikan</h1>
+        <p>Ruang Belajar Kolaboratif Generasi Cerdas</p>
+        <a href="#unggah-tugas" class="button hero-button">Unggah Tugasmu Di Sini</a>
+        
+        <div class="floating-element el-1">📚</div>
+        <div class="floating-element el-2">🧠</div>
+        <div class="floating-element el-3">💻</div>
+        <div class="floating-element el-4">✒️</div>
+    </header>
+
+    <div class="container">
+        <section class="section" id="tentang-kami">
+            <h2 class="section-title">Tentang Kami</h2>
+            <div class="card about-content">
+                <p><strong>Wikan</strong> adalah platform yang didedikasikan untuk menjembatani literasi bahasa dan kemampuan digital. Kami percaya bahwa generasi yang cerdas adalah mereka yang mampu berkomunikasi dengan baik dan menguasai teknologi.</p>
+                
+                <h3>Nama Kelompok</h3>
+                <ul>
+                    <li>Pratama Rachmad Romadhoni</li>
+                    <li>hammam chesta adabi</li>
+                    <li>M. Aditya Pratama</li>
+                    <li>Ralibi Albani</li>
+                </ul>
+
+                <h3>Karya Ilmiah</h3>
+                <div class="research-card">
+                    <details>
+                        <summary>Abstrak</summary>
+                        <p>Penelitian ini bertujuan menganalisis peran website sebagai platform efektif dalam memfasilitasi pembelajaran kolaboratif. Studi kasus dilakukan pada integrasi mata pelajaran TIK dan Bahasa Indonesia, di mana siswa menggunakan website untuk mengembangkan literasi digital dan kemampuan berbahasa. Hasilnya menunjukkan bahwa website tidak hanya menjadi sumber informasi, tetapi juga wadah interaktif yang meningkatkan partisipasi aktif siswa, serta kemampuan berpikir kritis dan kreatif.</p>
+                    </details>
+                    <details>
+                        <summary>Pendahuluan</summary>
+                        <p>Pembelajaran di era digital menuntut pendekatan yang inovatif. Website, dengan beragam fitur interaktifnya, menawarkan potensi besar untuk melampaui metode pembelajaran konvensional. Dalam konteks kolaborasi TIK dan Bahasa Indonesia, website dapat menjembatani kemampuan teknis dengan keterampilan berbahasa, menciptakan pengalaman belajar yang holistik.</p>
+                    </details>
+                    <details>
+                        <summary>Metodologi Penelitian</summary>
+                        <p>Penelitian ini menggunakan metode studi kasus deskriptif, dengan pengamatan partisipatif terhadap siswa yang terlibat dalam proyek pembuatan dan penggunaan website sebagai tugas akhir. Data dikumpulkan melalui observasi, wawancara, dan analisis konten tugas yang diunggah.</p>
+                    </details>
+                    <details>
+                        <summary>Hasil dan Pembahasan</summary>
+                        <p>Hasil penelitian menunjukkan peningkatan signifikan dalam motivasi belajar siswa. Fitur unggah tugas dan forum diskusi pada website mendorong interaksi dan tukar ide antar siswa. Mereka tidak hanya belajar membuat website, tetapi juga menerapkan kaidah kebahasaan yang benar dalam konten digital. Kemampuan menulis mereka meningkat, sementara pemahaman tentang TIK menjadi lebih mendalam.</p>
+                    </details>
+                    <details>
+                        <summary>Kesimpulan</summary>
+                        <p>Website terbukti efektif sebagai media pembelajaran kolaboratif. Integrasinya dengan mata pelajaran lain, seperti Bahasa Indonesia, mampu menciptakan lingkungan belajar yang interaktif dan relevan dengan tuntutan zaman.</p>
+                    </details>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="materi">
+            <h2 class="section-title">Akses Materi</h2>
+            <div id="materi-selection" class="materi-grid">
+                <div class="card" data-subject="tik">
+                    <h3>Teknologi Informasi & Komunikasi</h3>
+                    <p>Belajar dasar-dasar TIK, pengenalan web, hingga praktik pemrograman sederhana.</p>
+                </div>
+                <div class="card" data-subject="bindo">
+                    <h3>Bahasa Indonesia</h3>
+                    <p>Tingkatkan kemampuan menulis, memahami kaidah kebahasaan, dan literasi digital.</p>
+                </div>
+            </div>
+            
+            <div id="materi-tik" class="topic-list-container">
+                <h2 class="section-title">Materi TIK</h2>
+                <ul class="topic-list">
+                    <li>
+                        <h3>1. Pengenalan Web</h3>
+                        <p>Web adalah sistem informasi yang dapat diakses melalui internet. Halaman web disusun dengan bahasa markah seperti HTML dan dapat diakses dengan peramban web.</p>
+                    </li>
+                    <li>
+                        <h3>2. Algoritma Dasar</h3>
+                        <p>Algoritma adalah serangkaian instruksi atau langkah-langkah yang terstruktur untuk memecahkan suatu masalah atau menyelesaikan suatu tugas secara sistematis.</p>
+                    </li>
+                    <li>
+                        <h3>3. Dasar-dasar CSS</h3>
+                        <p>CSS (Cascading Style Sheets) adalah bahasa yang digunakan untuk mengatur tampilan visual suatu halaman web. Dengan CSS, kamu bisa mengubah warna, tata letak, dan font.</p>
+                    </li>
+                    <li>
+                        <h3>4. Konsep Database</h3>
+                        <p>Database adalah kumpulan data yang terorganisir dan disimpan secara elektronik. Ini memudahkan kita untuk mengelola, memperbarui, dan mencari data secara efisien.</p>
+                    </li>
+                </ul>
+                <div class="back-button">
+                    <a href="#" class="button" onclick="showMateriSelection()">Kembali</a>
+                </div>
+            </div>
+
+            <div id="materi-bindo" class="topic-list-container">
+                <h2 class="section-title">Materi Bahasa Indonesia</h2>
+                <ul class="topic-list">
+                    <li>
+                        <h3>1. Kalimat Efektif</h3>
+                        <p>Kalimat efektif adalah kalimat yang mampu menyampaikan gagasan, pesan, ide, atau informasi secara jelas, tepat, dan mudah dipahami oleh pembaca.</p>
+                    </li>
+                    <li>
+                        <h3>2. Ejaan yang Disempurnakan (EYD)</h3>
+                        <p>EYD adalah pedoman yang mengatur penggunaan bahasa Indonesia dalam penulisan. EYD mencakup tata cara penulisan huruf, kata, tanda baca, dan singkatan.</p>
+                    </li>
+                    <li>
+                        <h3>3. Jenis-jenis Paragraf</h3>
+                        <p>Paragraf adalah gabungan dari beberapa kalimat yang membentuk satu ide pokok. Ada beberapa jenis paragraf, seperti narasi, deskripsi, eksposisi, dan persuasi.</p>
+                    </li>
+                    <li>
+                        <h3>4. Puisi vs Prosa</h3>
+                        <p>Puisi adalah karya sastra yang terikat oleh irama, rima, dan bait. Sedangkan prosa adalah karya sastra yang tidak terikat oleh aturan tertentu, berbentuk cerita atau esai.</p>
+                    </li>
+                </ul>
+                <div class="back-button">
+                    <a href="#" class="button" onclick="showMateriSelection()">Kembali</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="unggah-tugas">
+            <h2 class="section-title">Unggah Tugas</h2>
+            <div class="form-section card">
+                <p>Silakan lengkapi formulir di bawah ini untuk mengirimkan tugas proyekmu.</p>
+                <form id="upload-form">
+                    <div class="form-group">
+                        <label for="nama">Nama Lengkap</label>
+                        <input type="text" id="nama" name="nama" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="kelas">Kelas</label>
+                        <input type="text" id="kelas" name="kelas" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="mapel">Mata Pelajaran</label>
+                        <input type="text" id="mapel" name="mapel" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="file-tugas">File Tugas (PDF/DOC)</label>
+                        <input type="file" id="file-tugas" name="file-tugas" required>
+                    </div>
+                    <button type="submit" class="button">Unggah Tugas</button>
+                </form>
+                
+                <p id="success-message" class="success-message">🎉 Tugas berhasil diunggah! Terima kasih. 🎉</p>
+            </div>
+        </section>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2025 Wikan. Hak Cipta Dilindungi Undang-Undang.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const sections = document.querySelectorAll('.section');
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.1
+            };
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+
+            const navbarToggle = document.getElementById('navbar-toggle');
+            const navLinks = document.getElementById('nav-links');
+            navbarToggle.addEventListener('click', () => {
+                navLinks.classList.toggle('active');
+            });
+            navLinks.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => {
+                    if (window.innerWidth <= 768) {
+                        navLinks.classList.remove('active');
+                    }
+                });
+            });
+
+            const form = document.getElementById('upload-form');
+            const successMessage = document.getElementById('success-message');
+            
+            form.addEventListener('submit', function(event) {
+                event.preventDefault();
+                form.style.display = 'none';
+                successMessage.classList.add('show');
+                
+                setTimeout(() => {
+                    form.reset();
+                    form.style.display = 'block';
+                    successMessage.classList.remove('show');
+                }, 5000);
+            });
+            
+            const materiSelection = document.getElementById('materi-selection');
+            const materiTik = document.getElementById('materi-tik');
+            const materiBindo = document.getElementById('materi-bindo');
+
+            document.querySelectorAll('.materi-grid .card').forEach(card => {
+                card.addEventListener('click', function() {
+                    materiSelection.style.display = 'none';
+                    if (this.dataset.subject === 'tik') {
+                        materiTik.style.display = 'block';
+                    } else {
+                        materiBindo.style.display = 'block';
+                    }
+                });
+            });
+
+            window.showMateriSelection = function() {
+                materiTik.style.display = 'none';
+                materiBindo.style.display = 'none';
+                materiSelection.style.display = 'grid';
+            };
+        });
+    </script>
+</body>
+</html>
